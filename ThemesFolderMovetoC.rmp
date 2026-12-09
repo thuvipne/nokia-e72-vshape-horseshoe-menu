@@ -1,0 +1,6 @@
+;Patch: ThemesFolderMovetoC
+;Author: Yralutsk
+;Date: 07-Aug-09
+;Moving :\private\10207254\themes from Z to C
+
+SnR:sys\bin\xndefrep.dll:020000007a003a00:0200000063003a00
