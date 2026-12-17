@@ -1,65 +1,32 @@
-# Nokia E72 (Symbian S60v3 FP2 / OS 9.3) — V-Shaped & Horseshoe Menu Mod (v3 Smooth Stop + 64 FPS)
+# Nokia E72 Menu Mods (V-Shape, Horseshoe & N95 U-Shape) — OS 9.3 / S60v3 FP2
 
-Nokia E72's stock firmware omits the Trackster UI plugin required for **V-Shaped** (`AppShell_Track_V`) and **Horseshoe** (`AppShell_Track_H1`) menu views. This repository provides the complete package along with custom ARM/Thumb binary patches and layout optimizations for smooth, hitch-free performance on Nokia E72.
+Custom animated Menu layouts (`AppShell_Track_V`, `AppShell_Track_H1`, `AppShell_Track_U`) ported and binary-patched for **Nokia E72 (320×240 landscape, S60v3 FP2)**.
 
-## Highlights & Technical Patches
+---
 
-1. **Smooth Stop — Deferred Sharp Redraw (`xntracksterfactory.dll`, `0x3672: beq -> nop`)**
-   - Stock `CXnTracksterTicker::RunL` clears the `iIsScrolling` flag (`[r4 + 0x78]`) on the final landing frame, forcing synchronous high-res SVG rasterization *before* drawing the centered icon — causing a visible 1-frame stall right before stopping.
-   - Patching `0x3672` (`02 d0` → `c0 46`) keeps `iIsScrolling = 1` on the landing frame so the icon settles immediately using the fast RAM bitmap cache, then schedules one final timer tick (~15 ms later) to silently swap in the crisp SVG icon.
+## 📦 Packages
 
-2. **Center-Only SVG Rendering (`xntracksterfactory.dll`, `0x2696: beq 0x2742 -> bge 0x25f2`)**
-   - Stock `CXnTracksterModel::GetBitmap` re-rasterizes SVGs for *all* visible surrounding small icons whenever scrolling stops, wasting CPU and making small icons look softer due to SVG anti-aliasing.
-   - Patching `0x2696` (`d0 54` → `da ac`) routes all icons with `requestedZoom <= iDefaultCacheZoom` through the fast, sharp RAM bitmap downscale path (`0x25f2`), re-rendering SVG **only** for the enlarged center hero icon.
+### 1. V-Shape & Horseshoe Menu (64 FPS, v4)
+- **File:** `Menu_VShape_Horseshoe_E72_FULL_v4_64FPS.zip`
+- **Includes:**
+  - `private/10207254/.../AppShell_Track_V.o0000/.o0001/.o0096` (V-Shape, `_S60-scroll-time = 14000` / 64 FPS)
+  - `private/10207254/.../AppShell_Track_H1.o0000/.o0001/.o0096` (Horseshoe, `_S60-scroll-time = 14000` / 64 FPS)
+  - `sys/bin/xntracksterfactory.dll` (26,132B) + `sys/hash/xntracksterfactory.dll` (SHA-1: `1366b9b1a06ff33e9d63f71b97737e00bf7cb577`)
+  - `resource/plugins/xntracksterfactory.rsc` + `private/10009d8f/ecom-9-0.spi`
+- **Install:** Extract directly to `C:\` on a hacked E72, apply `ThemesFolderMovetoC.rmp` in ROMPatcher+ (Add to auto), and reboot.
 
-3. **64 FPS Hardware-Aligned Scrolling (`_S60-scroll-time = 14000`)**
-   - Symbian's `RTimer::After` hardware tick is 1/64 s (`15,625 µs`). Stock `_S60-scroll-time = 20000` rounds up to 2 hardware ticks (`31.25 ms` ≈ 32 FPS).
-   - Setting `_S60-scroll-time = 14000` aligns to 1 hardware tick (`15.625 ms` ≈ **64 FPS**) while preserving 100% original Nokia curve geometry and icon sizes.
+### 2. N95 U-Shape Menu (`Cai_Nhanh_Menu_Chu_U_N95_E72_ROM199_Final_v4.sis`)
+- **File:** `Cai_Nhanh_Menu_Chu_U_N95_E72_ROM199_Final_v4.sis`
+- **Includes:**
+  - `AppShell_Track_U.o0000/.o0001/.o0096` calibrated to E72 ROM `10281fc7.dll` (`main_pane = 320×199 px`, `52×52` square template, exact rail & glass cube alignment)
+  - Patched `xntracksterfactory.dll` (28,696B) + `sys/hash/xntracksterfactory.dll` (SHA-1: `9eddbd3fa0e3b9018951ea101e246482b6a1127b`)
+  - `ThemesFolderMovetoC.rmp` + `sync_z_themes_0107.exe`
+- **Install:** Install the `.sis` on a hacked E72, apply `ThemesFolderMovetoC` in ROMPatcher+ (Add to auto; for older ROMPatcher that only scans `E:\Patches\`, copy `C:\Patches\ThemesFolderMovetoC.rmp` to `E:\Patches\`), and reboot.
+- **Note:** The very first time you open Menu after install/reboot, icon cache loading may stutter briefly; subsequent scrolls run smoothly.
 
-## Files Included
+---
 
-| File | Description |
-| :--- | :--- |
-| `Menu_VShape_Horseshoe_E72_FULL_v3_64FPS.zip` | All-in-one package (`xntracksterfactory.dll` v3, updated SHA-1 `sys/hash/`, ECom `.rsc` + `ecom-9-0.spi`, and 64 FPS `.o0000`/`.o0001`/`.o0096` menu layouts). |
-| `ThemesFolderMovetoC.rmp` | Required ROMPatcher+ patch to redirect `Z:\private\10207254\themes` to `C:\private\10207254\themes`. |
-| `README_E72_VShape_Horseshoe.txt` | Plain-text installation & troubleshooting guide. |
-
-## Prerequisites
-
-- Hacked **Nokia E72** (Symbian S60v3 FP2 / OS 9.3)
-- **ROMPatcher+** with `Open4All` enabled
-- **X-plore** (or another file manager with `C:\` and `Z:\` system access)
-
-## Installation
-
-1. **Copy stock `10207254` from `Z:` to `C:` (First-Time Setup):**
-   - If you do not already have `C:\private\10207254`, copy the entire `Z:\private\10207254` folder from your E72 ROM to `C:\private\10207254` using X-plore. *(This preserves your E72's native Homescreen, Grid, and List views.)*
-2. **Close Menu (if updating an existing install):**
-   - Switch Menu view temporarily to Grid, then press **Menu → Options → Exit** (or reboot) so `C:\sys\bin\xntracksterfactory.dll` is not locked.
-3. **Extract `Menu_VShape_Horseshoe_E72_FULL_v3_64FPS.zip` to `C:\`:**
-   - Overwrite when prompted (`private\`, `resource\`, `sys\` → `C:\`).
-4. **Clear Xuikon Header Cache (if present):**
-   - Delete `C:\private\10207254\themes\sources\hdrcache.dat` if it exists.
-5. **Apply ROMPatcher+ Patch & Reboot:**
-   - Copy `ThemesFolderMovetoC.rmp` to `E:\patches\` (or `C:\patches\`).
-   - Open **ROMPatcher+**, **Apply** `ThemesFolderMovetoC.rmp`, and select **Add to Auto**.
-   - Reboot your Nokia E72.
-6. **Enable V-Shaped / Horseshoe Menu:**
-   - Open **Menu → Options → Change Menu view** and select **V-shaped** or **Horseshoe**.
-
-## Notes
-
-- Works smoothly with Nokia E72's **Theme Effects** enabled (no conflict).
-- After rebooting, scroll through the menu once (~2 seconds) so icons warm up in `CXnTracksterCache` RAM; `AppShell` stays resident in RAM unless manually exited.
-
-## Uninstall / Revert
-
-1. Switch Menu view back to **Grid** (**Menu → Options → Change Menu view**).
-2. Disable `ThemesFolderMovetoC.rmp` in **ROMPatcher+** and reboot.
-3. Delete:
-   - `C:\sys\bin\xntracksterfactory.dll`
-   - `C:\sys\hash\xntracksterfactory.dll`
-   - `C:\resource\plugins\xntracksterfactory.rsc`
-   - `C:\private\10009d8f\ecom-9-0.spi`
-   - `C:\private\10207254\themes\270486738\270513751\573837650\`
-   - `C:\private\10207254\themes\270486738\270513751\573837652\`
+## 🔧 Binary Patches in `xntracksterfactory.dll` (v4)
+1. **Smooth Stop (`0x3672`):** Eliminates the final-frame stutter when the center icon lands.
+2. **Center-Only SVG (`0x207a`, `0x2114`, `0x2696`, `0x39a0`):** Keeps surrounding icons on cached bitmaps while rendering crisp SVG for the focused center icon.
+3. **Instant Key-Release Stop (v4 — `0x33b8`, `0x33d0`, `0x33e8`, `0x3412`):** Caps the scroll queue at `±1` unit on both `iRepeats == 0` and `iRepeats > 0` paths so holding a navigation key and releasing stops immediately without overshooting extra icons.
